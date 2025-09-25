@@ -1,0 +1,51 @@
+version: '3.8'
+services:
+  capture:
+    build: ./capture_service
+    ports:
+      - "5001:5001"
+    volumes:
+      - capture-data:/app/data
+    restart: unless-stopped
+
+  analysis:
+    build: ./analysis_service
+    ports:
+      - "5002:5002"
+    volumes:
+      - capture-data:/app/data
+    restart: unless-stopped
+    depends_on:
+      - capture
+
+  loggen:
+    build: ./log_generator
+    ports:
+      - "5004:5004"
+    volumes:
+      - logs:/app/logs
+    restart: unless-stopped
+
+  logmonitor:
+    build: ./log_monitor
+    ports:
+      - "5003:5003"
+    volumes:
+      - logs:/app/logs
+    restart: unless-stopped
+    depends_on:
+      - loggen
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    depends_on:
+      - capture
+      - analysis
+      - logmonitor
+
+volumes:
+  capture-data:
+  logs:
